@@ -1,0 +1,17 @@
+# Binaries
+/bin/
+/dist/
+*.exe
+*.out
+
+# Go build cache
+*.test
+*.prof
+.coverage
+/go.work
+/go.work.sum
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
