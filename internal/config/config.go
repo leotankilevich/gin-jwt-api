@@ -9,14 +9,15 @@ import (
 
 type Config struct {
 	Env             string
-	Port            string
+	HttpAddr        string
 	ShutdownTimeout time.Duration
+	DBDSN           string
 }
 
 func Load() (Config, error) {
 	config := Config{
 		Env:             "development",
-		Port:            ":8080",
+		HttpAddr:        ":8080",
 		ShutdownTimeout: 10 * time.Second,
 	}
 
@@ -24,8 +25,8 @@ func Load() (Config, error) {
 		config.Env = v
 	}
 
-	if v, ok := os.LookupEnv("PORT"); ok && v != "" {
-		config.Port = v
+	if v, ok := os.LookupEnv("HTTP_ADDR"); ok && v != "" {
+		config.HttpAddr = v
 	}
 
 	if v, ok := os.LookupEnv("SHUTDOWN_TIMEOUT"); ok && v != "" {
@@ -36,6 +37,12 @@ func Load() (Config, error) {
 		}
 
 		config.ShutdownTimeout = d
+	}
+
+	if v, ok := os.LookupEnv("DB_DSN"); ok && v != "" {
+		config.DBDSN = v
+	} else if v, ok := os.LookupEnv("DATABASE_URL"); ok && v != "" {
+		config.DBDSN = v
 	}
 
 	return config, nil
@@ -54,7 +61,7 @@ func (c Config) Validate() error {
 		return fmt.Errorf("invalid APP_ENV: %q (allowed: 'development', 'production', and 'test')", env)
 	}
 
-	port := strings.TrimSpace(c.Port)
+	port := strings.TrimSpace(c.HttpAddr)
 
 	if port == "" {
 		return fmt.Errorf("PORT is empty")

@@ -1,0 +1,12 @@
+ARG GO_VERSION=1.26
+from golang:${GO_VERSION}
+
+WORKDIR /app
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+
+EXPOSE 8080
+CMD ["go", "run", "./cmd/api"]

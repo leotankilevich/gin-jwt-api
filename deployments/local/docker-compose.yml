@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "${POSTGRES_PORT}:${POSTGRES_PORT}"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ../..
+      dockerfile: Dockerfile.dev
+      args:
+        GO_VERSION: 1.26
+    env_file:
+      - .env
+    ports:
+      - "${PORT}:${PORT}"
+    volumes:
+      - ../..:/app
+      - gomodcache:/go/pkg/mod
+    depends_on:
+      db:
+        condition: service_healthy
+
+  migrate:
+    image: migrate/migrate:v4.15.2
+    env_file:
+      - .env
+    volumes:
+      - ../../migrations:/migrations
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["migrate", "-path=/migrations", "-database", "${DB_DSN}"]
+
+volumes:
+  pgdata:
+  gomodcache:
